@@ -1,0 +1,81 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+/*
+¿Qué conceptos nuevos aprendemos aquí?
+
+- JComboBox<String>: Es la lista desplegable clásica de
+    las interfaces gráficas. Entre los diamantes <String>
+    le indicamos que almacenará datos de tipo texto.
+
+- comboLenguajes.getSelectedItem(): Es el método clave
+    que le pregunta a la lista desplegable cuál es la
+    opción exacta que está marcada en ese momento para
+    poder usarla en nuestra lógica.
+
+- El evento integrado: Aunque el JComboBox puede usar
+    ItemListener (como las casillas), también se lleva
+    muy bien con el clásico ActionListener, ya que cada
+    vez que cambias de opción en el menú, se interpreta
+    como una "acción completada".
+*/
+
+public class j49 {
+
+    public static void main(String[] args) {
+
+        // 1. Creamos la ventana principal
+        JFrame ventana = new JFrame("j49_SelectorOpciones - Menú Desplegable");
+        ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        ventana.setSize(400, 250);
+        ventana.setLayout(new FlowLayout());
+        ventana.setLocationRelativeTo(null);
+
+        // Primera lista desplegable
+        String[] lenguajes = {"Java", "Python", "JavaScript", "C++", "Ruby"};
+
+        JComboBox<String> comboLenguajes = new JComboBox<>(lenguajes);
+
+        JLabel etiqueta = new JLabel("Selecciona un lenguaje de la lista.");
+
+        // Segunda lista desplegable
+        String[] sistemas = {"Windows", "Linux", "mac", "Android", "iOS"};
+
+        JComboBox<String> comboSistemas = new JComboBox<>(sistemas);
+
+        JLabel etiqueta2 = new JLabel("Selecciona un sistema operativo.");
+
+        // Evento de la primera lista
+        comboLenguajes.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String seleccionado = (String) comboLenguajes.getSelectedItem();
+                etiqueta.setText("Has elegido: " + seleccionado);
+            }
+        });
+
+        // Evento de la segunda lista
+        comboSistemas.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String seleccionado = (String) comboSistemas.getSelectedItem();
+                etiqueta2.setText("Has elegido: " + seleccionado);
+            }
+        });
+
+        // Componentes de la primera lista
+        ventana.add(new JLabel("Lenguaje favorito:"));
+        ventana.add(comboLenguajes);
+        ventana.add(etiqueta);
+
+        // Componentes de la segunda lista
+        ventana.add(new JLabel("Sistema operativo favorito:"));
+        ventana.add(comboSistemas);
+        ventana.add(etiqueta2);
+
+        // Mostrar ventana
+        ventana.setVisible(true);
+    }
+}
