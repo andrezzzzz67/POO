@@ -1,0 +1,147 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+
+public class j51 extends JPanel {
+
+    // Coordenadas anteriores del ratón
+    private int xPrev = -1;
+    private int yPrev = -1;
+
+    // Variable de estado para el color actual del trazo (inicia en azul)
+    private Color colorActual = Color.BLUE;
+
+    public j51() {
+        setBackground(Color.WHITE);
+
+        MouseAdapter adaptadorRaton = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                xPrev = e.getX();
+                yPrev = e.getY();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int xActual = e.getX();
+                int yActual = e.getY();
+
+                Graphics g = getGraphics();
+
+                // Usamos la variable colorActual en lugar de un color fijo
+                g.setColor(colorActual);
+                g.drawLine(xPrev, yPrev, xActual, yActual);
+
+                xPrev = xActual;
+                yPrev = yActual;
+
+                g.dispose();
+            }
+        };
+
+        addMouseListener(adaptadorRaton);
+        addMouseMotionListener(adaptadorRaton);
+    }
+
+    // Método auxiliar para cambiar el color desde fuera del panel
+    public void setColorActual(Color nuevoColor) {
+        this.colorActual = nuevoColor;
+    }
+
+    // Método para guardar el dibujo
+    public void guardarImagen() {
+
+        BufferedImage imagen = new BufferedImage(
+                getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB
+        );
+
+        Graphics2D g2 = imagen.createGraphics();
+        paint(g2);
+        g2.dispose();
+
+        JFileChooser selector = new JFileChooser();
+        selector.setSelectedFile(new File("mi_dibujo.png"));
+
+        int resultado = selector.showSaveDialog(this);
+
+        if (resultado == JFileChooser.APPROVE_OPTION) {
+
+            File archivo = selector.getSelectedFile();
+
+            if (!archivo.getName().toLowerCase().endsWith(".png")) {
+                archivo = new File(archivo.getAbsolutePath() + ".png");
+            }
+
+            try {
+                ImageIO.write(imagen, "png", archivo);
+
+                JOptionPane.showMessageDialog(
+                        this, "¡Imagen guardada correctamente!"
+                );
+
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(
+                        this, "Error al guardar la imagen."
+                );
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        JFrame ventana = new JFrame("j51_mouseEventColores - Mini Paint con Colores");
+        ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        ventana.setSize(600, 600);
+        ventana.setLayout(new BorderLayout());
+
+        // 1. Creamos nuestro lienzo de dibujo y lo ponemos en el centro
+        j51 lienzo = new j51();
+        ventana.add(lienzo, BorderLayout.CENTER);
+
+        // 2. Creamos un panel superior para los botones
+        JPanel barraColores = new JPanel(new FlowLayout());
+
+        JButton btnAzul = new JButton("Azul");
+        JButton btnRojo = new JButton("Rojo");
+        JButton btnGuardar = new JButton("Guardar");
+
+        // 3. Programamos los eventos de los botones
+        btnAzul.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                lienzo.setColorActual(Color.BLUE);
+            }
+        });
+
+        btnRojo.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                lienzo.setColorActual(Color.RED);
+            }
+        });
+
+        // Evento del botón Guardar
+        btnGuardar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                lienzo.guardarImagen();
+            }
+        });
+
+        barraColores.add(new JLabel("Color del trazo:"));
+        barraColores.add(btnAzul);
+        barraColores.add(btnRojo);
+        barraColores.add(btnGuardar);
+
+        // 4. Colocamos la barra de botones arriba (NORTH)
+        ventana.add(barraColores, BorderLayout.NORTH);
+
+        ventana.setVisible(true);
+    }
+}
