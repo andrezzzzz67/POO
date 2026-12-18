@@ -1,0 +1,401 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+
+public class pFinal extends JFrame {
+
+    private BufferedImage imagen;
+    private Graphics2D grafico;
+
+    private Color colorActual = Color.BLACK;
+    private int grosor = 4;
+
+    private String herramienta = "LAPIZ";
+
+    private int xInicial, yInicial;
+    private int xActual, yActual;
+
+    private JPanel lienzo;
+
+    public pFinal() {
+
+        setTitle("Programa de dibujo");
+        setSize(1200, 700);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        try {
+            setIconImage(
+                    new ImageIcon("icono.png").getImage()
+            );
+        } catch (Exception e) {
+            System.out.println("Icono no encontrado");
+        }
+
+        JPanel barra = new JPanel();
+        barra.setBackground(new Color(50, 45, 75));
+
+        String[] herramientas = {
+                "Lápiz", "Línea", "Rectángulo",
+                "Círculo", "Borrador", "Limpiar",
+                "Guardar", "Créditos"
+        };
+
+        for (String nombre : herramientas) {
+
+            JButton boton = new JButton(nombre);
+
+            boton.setBackground(new Color(50, 87, 145));
+            boton.setForeground(Color.WHITE);
+            boton.setFocusPainted(false);
+
+            barra.add(boton);
+
+            boton.addActionListener(e -> {
+
+                switch (nombre) {
+
+                    case "Lápiz":
+                        herramienta = "LAPIZ";
+                        break;
+
+                    case "Línea":
+                        herramienta = "LINEA";
+                        break;
+
+                    case "Rectángulo":
+                        herramienta = "RECTANGULO";
+                        break;
+
+                    case "Círculo":
+                        herramienta = "CIRCULO";
+                        break;
+
+                    case "Borrador":
+                        herramienta = "BORRADOR";
+                        break;
+
+                    case "Limpiar":
+                        limpiarLienzo();
+                        break;
+
+                    case "Guardar":
+                        guardarImagen();
+                        break;
+
+                    case "Créditos":
+                        mostrarCreditos();
+                        break;
+                }
+            });
+        }
+
+        add(barra, BorderLayout.NORTH);
+
+        JPanel lateral = new JPanel();
+        lateral.setPreferredSize(new Dimension(200, 0));
+        lateral.setBackground(new Color(225, 230, 240));
+        lateral.setLayout(new FlowLayout());
+
+        JLabel titulo = new JLabel("PALETA DE COLORES");
+        titulo.setFont(new Font("Arial", Font.BOLD, 20));
+        lateral.add(titulo);
+
+        // 10 COLORES
+        Color[] colores = {
+                Color.BLACK,
+                Color.RED,
+                Color.BLUE,
+                Color.DARK_GRAY,
+                Color.YELLOW,
+                Color.ORANGE,
+                Color.MAGENTA,
+                Color.GREEN,
+                Color.PINK,
+                Color.WHITE
+        };
+
+        for (Color color : colores) {
+
+            JButton botonColor = new JButton();
+
+            botonColor.setPreferredSize(new Dimension(60, 60));
+            botonColor.setBackground(color);
+            botonColor.setOpaque(true);
+            botonColor.setBorder(
+                    BorderFactory.createLineBorder(Color.GRAY, 2)
+            );
+
+            lateral.add(botonColor);
+
+            botonColor.addActionListener(e -> {
+                colorActual = color;
+                herramienta = "LAPIZ";
+            });
+        }
+
+        JLabel etiquetaTamano = new JLabel("TAMAÑO DE PLUMA");
+        etiquetaTamano.setFont(new Font("Arial", Font.BOLD, 8));
+
+        lateral.add(etiquetaTamano);
+
+        String[] tamanos = {
+                "2", "4", "6", "8", "12", "16", "20"
+        };
+
+        JComboBox<String> selectorTamano =
+                new JComboBox<>(tamanos);
+
+        lateral.add(selectorTamano);
+
+        selectorTamano.addActionListener(e -> {
+            grosor = Integer.parseInt(
+                    selectorTamano.getSelectedItem().toString()
+            );
+        });
+
+        add(lateral, BorderLayout.WEST);
+
+        lienzo = new JPanel() {
+
+            @Override
+            protected void paintComponent(Graphics g) {
+
+                super.paintComponent(g);
+
+                if (imagen != null) {
+                    g.drawImage(imagen, 10, 0, null);
+                }
+            }
+        };
+
+        lienzo.setBackground(Color.WHITE);
+
+        add(lienzo, BorderLayout.CENTER);
+
+        lienzo.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+
+                prepararImagen();
+
+                xInicial = e.getX();
+                yInicial = e.getY();
+
+                xActual = xInicial;
+                yActual = yInicial;
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+
+                if (grafico == null) return;
+
+                int x = e.getX();
+                int y = e.getY();
+
+                grafico.setColor(colorActual);
+                grafico.setStroke(
+                        new BasicStroke(
+                                grosor,
+                                BasicStroke.CAP_ROUND,
+                                BasicStroke.JOIN_ROUND
+                        )
+                );
+
+                int ancho = Math.abs(x - xInicial);
+                int alto = Math.abs(y - yInicial);
+
+                switch (herramienta) {
+
+                    case "LINEA":
+                        grafico.drawLine(
+                                xInicial, yInicial, x, y
+                        );
+                        break;
+
+                    case "RECTANGULO":
+                        grafico.drawRect(
+                                Math.min(xInicial, x),
+                                Math.min(yInicial, y),
+                                ancho, alto
+                        );
+                        break;
+
+                    case "CIRCULO":
+                        grafico.drawOval(
+                                Math.min(xInicial, x),
+                                Math.min(yInicial, y),
+                                ancho, alto
+                        );
+                        break;
+                }
+
+                lienzo.repaint();
+            }
+        });
+
+        lienzo.addMouseMotionListener(new MouseMotionAdapter() {
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+
+                if (grafico == null) return;
+
+                if (herramienta.equals("LAPIZ") ||
+                        herramienta.equals("BORRADOR")) {
+
+                    grafico.setColor(
+                            herramienta.equals("BORRADOR")
+                                    ? Color.WHITE : colorActual
+                    );
+
+                    grafico.setStroke(
+                            new BasicStroke(
+                                    herramienta.equals("BORRADOR")
+                                            ? grosor * 4 : grosor,
+                                    BasicStroke.CAP_ROUND,
+                                    BasicStroke.JOIN_ROUND
+                            )
+                    );
+
+                    grafico.drawLine(
+                            xActual,
+                            yActual,
+                            e.getX(),
+                            e.getY()
+                    );
+
+                    xActual = e.getX();
+                    yActual = e.getY();
+
+                    lienzo.repaint();
+                }
+            }
+        });
+
+    }
+
+    private void prepararImagen() {
+
+        if (imagen == null ||
+                imagen.getWidth() != lienzo.getWidth() ||
+                imagen.getHeight() != lienzo.getHeight()) {
+
+            BufferedImage nueva = new BufferedImage(
+                    Math.max(1, lienzo.getWidth()),
+                    Math.max(1, lienzo.getHeight()),
+                    BufferedImage.TYPE_INT_RGB
+            );
+
+            Graphics2D g = nueva.createGraphics();
+
+            g.setColor(Color.WHITE);
+            g.fillRect(0, 0, nueva.getWidth(), nueva.getHeight()
+            );
+
+            if (imagen != null) {
+                g.drawImage(imagen, 0, 0, null);
+            }
+
+            g.dispose();
+
+            if (grafico != null) {
+                grafico.dispose();
+            }
+
+            imagen = nueva;
+            grafico = imagen.createGraphics();
+        }
+    }
+    private void limpiarLienzo() {
+
+        int opcion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Quieres borrar todo el dibujo?",
+                "Limpiar",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (opcion == JOptionPane.YES_OPTION) {
+
+            if (grafico != null) {
+                grafico.dispose();
+            }
+
+            imagen = null;
+            grafico = null;
+
+            lienzo.repaint();
+        }
+    }
+
+    private void guardarImagen() {
+
+        prepararImagen();
+
+        JFileChooser selector = new JFileChooser();
+
+        selector.setSelectedFile(
+                new File("Mi_dibujo.png")
+        );
+
+        int resultado = selector.showSaveDialog(this);
+
+        if (resultado == JFileChooser.APPROVE_OPTION) {
+
+            File archivo = selector.getSelectedFile();
+
+            String ruta = archivo.getAbsolutePath();
+
+            if (!ruta.toLowerCase().endsWith(".png")) {
+                archivo = new File(ruta + ".png");
+            }
+
+            try {
+
+                ImageIO.write(imagen, "png", archivo);
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Dibujo guardado correctamente"
+                );
+
+            } catch (Exception e) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error al guardar : " + e.getMessage()
+                );
+            }
+        }
+    }
+
+    private void mostrarCreditos() {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "PAINT"+
+                        "1. Integrante Andrés Rodriguez Hernandez" +
+                        "2. Erik Montaño Vega",
+                "Créditos",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+
+            pFinal programa = new pFinal();
+
+            programa.setVisible(true);
+
+        });
+    }
+}
