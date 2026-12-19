@@ -1,0 +1,66 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class p13 {
+
+    public static void main(String[] args) {
+        // Crea o abre 'ejemplo_simple.db' en la raíz del proyecto Maven
+        String url = "jdbc:sqlite:ejemplo_simple.db";
+        String sqlCrearTabla = "CREATE TABLE IF NOT EXISTS datos ("
+                + "numero INTEGER, "
+                + "texto TEXT, "
+                + "personas INTEGER, "
+                + "edades INTEGER, "
+                + "cantidades INTEGER "
+                + ")";
+
+        String sqlInsertar = "INSERT INTO datos (numero, texto, personas, edades, cantidades) VALUES (?, ?, ?, ?, ?)"; // consulta para insertar
+        String sqlLeer = "SELECT numero, texto, personas, edades, cantidades FROM datos"; // consulta para leer
+
+        try (Connection conn = DriverManager.getConnection(url);
+             Statement stmt = conn.createStatement()) {
+
+            // 1. Crear tabla si aún no existe
+            stmt.execute(sqlCrearTabla);
+
+            // 2. Guardar un número y 1 String
+            int numero = 100;
+            String texto = "Registro desde IntelliJ + Maven";
+            int personas = 150;
+            int edades = 30;
+            int cantidades = 500;
+
+            //guarda los datos número y texto, definidos arriba
+            try (PreparedStatement pstmt = conn.prepareStatement(sqlInsertar)) {
+                pstmt.setInt(1, numero);
+                pstmt.setString(2, texto);
+                pstmt.setInt(3, personas);
+                pstmt.setInt(4, edades);
+                pstmt.setInt(5, cantidades);
+                pstmt.executeUpdate();
+            }
+
+            // 3. Consultar lo guardado
+            // lee de la base de datos SQLite todas las filas guardadas
+            // en la tabla datos y las imprime en la consola.
+            try (ResultSet rs = stmt.executeQuery(sqlLeer)) {
+                while (rs.next()) {
+                    System.out.println("Número: " + rs.getInt("numero")
+                            + " | Texto: " + rs.getString("texto")
+                            + "Personas: " + rs.getInt("personas")
+                            + "Edades: " + rs.getInt("edades")
+                            + "Cantidades: " + rs.getInt("cantidades")
+                    );
+
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al trabajar con SQLite: " + e.getMessage());
+        }
+    }
+}
